@@ -1,0 +1,6 @@
+build/
+vectors/
+vectors-example/
+__pycache__/
+*.egg-info/
+.venv/

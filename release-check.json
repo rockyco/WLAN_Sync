@@ -1,0 +1,29 @@
+{
+ "install": [
+  "pip install -e '.[test]'"
+ ],
+ "tests": "python -m pytest -q",
+ "smoke": [
+  {
+   "run": "python -m wlansync_tutorial.vectors --out vectors"
+  },
+  {
+   "run": "python -m wlansync_tutorial.vectors --set example --out vectors-example"
+  },
+  {
+   "run": "python -m wlansync_tutorial.hls --out build/hls"
+  },
+  {
+   "run": "python -m wlansync_tutorial.rtl --vectors vectors --build build"
+  },
+  {
+   "run": "python -m wlansync_tutorial.route --rtl build/hls/hls/syn/verilog --top wlansync --clock ap_clk --period 2.138 --out build/route-wlansync"
+  }
+ ],
+ "readme_skip": {
+  "python3 -m venv .venv": "the check builds its own venv",
+  ". .venv/bin/activate": "the check builds its own venv",
+  "matlab -batch \"run('example/hdlcoder_example.m')\"": "needs MATLAB with HDL Coder (the reader's licence)",
+  "python -m wlansync_tutorial.route --rtl build/example/hdlsrc/wlanhdlTimeAndFrequencySynchronization --top WLANTimeAndFrequencySynchronization --clock clk --period 2.727 --out build/route-example": "needs the example's HDL, generated in the reader's MATLAB"
+ }
+}
