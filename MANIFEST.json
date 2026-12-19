@@ -3,7 +3,7 @@
  "generator": "release-export/1",
  "hls": "hls/src is the design's HLS C++ at the board build (11ef18353af8), its comments made public; hls/hls_config.cfg is that build's Vitis configuration",
  "files": {
-  ".gitignore": "3ecb5e34f6632bc3912c80edc3099848151be367257a79873eb22a7dada2da49",
+  ".gitignore": "3414095ed2147ee642cde710521df6ee6888db0d8e8eed12739888ac81ae2632",
   "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
   "NOTICE": "462b6708e731d56a65927265912be958b9f354839353100ff0a379f9f8c35a88",
   "README.md": "9b9c00ae31153e019a039ff9a9230155d5e3ef5a60c76c6c07f46865f48ae9b4",
@@ -23,19 +23,19 @@
   "hls/src/wlansync_internal.h": "ad58f6077d00a11c4fe348e4528602fa0846f62e455ad464b2b319cdb839480e",
   "hls/src/wlansync_tables.h": "6fdebb6f753736182fee1b9bd6a066d716c8a8972e111a7aac048e896ae0074a",
   "pyproject.toml": "7dd7116c8aad70a9365c886cd832532410512a4167eb4f92c2a8594d3cebdcf3",
-  "release-check.json": "f2dffc9a41bde6c69bbd4113bf789df9430c55a5a0c527492021150a136708ff",
+  "release-check.json": "66759c387a95f1672abc08f60de7f41cefcb9d2d261cdf658f06b5f09cc43314",
   "tb/tb_main.cpp": "cf7e4125d01fe986e63f0553704a0404021c5bbd6cd7a3e14c8f44a1f29d3482",
-  "tb/tb_wlansync.sv": "83574ad008e2ab2db4ecb6f78bfd9ab74c9e57051ff5c0b9e6c62d67e80716b1",
+  "tb/tb_wlansync.sv": "a82d83087a18117f580c574823c395051016a7e1ba9942cb67478fe5e90623d6",
   "tests/test_l0.py": "7e6217f8cf92600a8c5dcc3e07f36c37dd28fb660c4870e348026c4d3a5d9689",
   "tests/test_route.py": "982b7ac50b130f016e2ef87e1b6db4bc08146d0361777a292e9478d2acbb20df",
   "tests/test_rtl.py": "91bf1e32cb115ca04ba8548289dc4a1f56079952ac83b276276609b8f42ebf39",
-  "tests/test_vectors.py": "9d8c67beb5324e75497f6f8e90ceccfa19aca433db201101dffad13c5cb6770c",
+  "tests/test_vectors.py": "2ef07e02a3ec8698324c7f0451ccd77cb61cab1dce0a88be79b86c9245f6fdaf",
   "wlansync_tutorial/__init__.py": "d633b386dcf5a17ccf92e941751f001d7bb71839e6e17c71ffeb9f4d6331b464",
   "wlansync_tutorial/constants.json": "dc7fa2d1ecc9a6382598b5f77d25ea1099d82d3f6d5f1d480778ba7b2900655f",
   "wlansync_tutorial/hls.py": "2a75f1bbe51696883f75c2f51c1a5b0b65dfbb4a911d2427422e3a0a2f594e33",
   "wlansync_tutorial/l0.py": "3f22caa6b0d8e7c7854c7699666dd87ce2f2fac87da136df55d2b7e8ddad07b5",
   "wlansync_tutorial/route.py": "78d03e9355343059173c9b8628d4f4f27280a01e5641d6f15cdf8d64adb2dc98",
   "wlansync_tutorial/rtl.py": "b0e06a278a03da451c457977b14e1b494962f3eec950aeb8e7c3f623fe1de2fd",
-  "wlansync_tutorial/vectors.py": "9969eb3af2cec04d3574c71595022b87b5488df3ee1e96ff8124725500a5e2d9"
+  "wlansync_tutorial/vectors.py": "7551cb7aa43744ae8ab5dc6e288f6bd570cf29b97e0303f927ca7a07bf765948"
  }
 }

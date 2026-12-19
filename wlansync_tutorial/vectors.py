@@ -12,12 +12,14 @@ word per sample: Q in bits 31..16, I in bits 15..0, both two's complement.
 
     python -m wlansync_tutorial.vectors --out vectors                     the tutorial's captures
     python -m wlansync_tutorial.vectors --set example --out vectors-example   the example's scenario
+    python -m wlansync_tutorial.vectors --request '{"captures": 2, "snr_db": 20, "cfo_hz": 50e3, "seed": 1}' --out vectors-request
 
 Each writes <out>/captures.json and <out>/stim.hex.
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 
@@ -115,11 +117,13 @@ def packet(mbps: int, length: int, rng: np.random.Generator) -> np.ndarray:
     return np.concatenate([lstf(), lltf(), lsig(mbps, length), *data])
 
 
-def channel(x: np.ndarray, lead: int, tail: int, snr_db: float, cfo_hz: float, rng: np.random.Generator) -> np.ndarray:
-    """Delay by lead zeros, rotate by cfo_hz, add noise at snr_db (against the packet's own power)."""
+def channel(x: np.ndarray, lead: int, tail: int, snr_db: float, cfo_hz: float, rng: np.random.Generator,
+            power: float | None = None) -> np.ndarray:
+    """Delay by lead zeros, rotate by cfo_hz, add noise at snr_db (against the packet's own power, or power)."""
     y = np.concatenate([np.zeros(lead, complex), x, np.zeros(tail, complex)])
     y = y * np.exp(2j * np.pi * cfo_hz * np.arange(y.size) / FS)
-    s = np.sqrt(np.mean(np.abs(x) ** 2) / 10 ** (snr_db / 10) / 2)
+    p = np.mean(np.abs(x) ** 2) if power is None else power
+    s = np.sqrt(p / 10 ** (snr_db / 10) / 2)
     return y + s * (rng.standard_normal(y.size) + 1j * rng.standard_normal(y.size))
 
 
@@ -169,6 +173,53 @@ def example_captures(seed: int = SEED) -> list[dict]:
     return out
 
 
+# One request of the hosted demo, {captures, snr_db, cfo_hz, seed[, start][, packet]}: the ONE recipe the demo's page
+# and its server share. Every capture is WINDOW samples. Capture j is this script's packet (6 Mb/s, 100 octets) drawn
+# with the generator [seed, 1000 + j], its first sample at start (default 300; a late start cuts the packet at the
+# window's end), through channel() at the request's SNR and CFO, quantised and packed as above. With packet false the
+# capture is the same channel's noise alone (at the power a packet would set), so the design should find no packet.
+REQUEST = {"lead": 300, "tail": 200, "mbps": 6, "length": 100, "max_captures": 8}
+
+
+def packet_len(mbps: int, length: int) -> int:
+    ndbps = {6: 24, 9: 36, 12: 48, 18: 72, 24: 96, 36: 144, 48: 192, 54: 216}[mbps]
+    return 400 + 80 * -(-(16 + 8 * length + 6) // ndbps)
+
+
+WINDOW = REQUEST["lead"] + packet_len(REQUEST["mbps"], REQUEST["length"]) + REQUEST["tail"]
+
+
+def request_captures(req: dict) -> list[dict]:
+    """The request's captures, in order, each with its truth: the packet's first sample (None without a packet),
+    whether the whole packet is inside the window, and the CFO."""
+    r, n = REQUEST, int(req["captures"])
+    start, has = int(req.get("start", r["lead"])), bool(req.get("packet", True))
+    if not 1 <= n <= r["max_captures"]:
+        raise ValueError(f"captures is 1 to {r['max_captures']}")
+    if int(req["seed"]) < 0:
+        raise ValueError("seed is not negative")
+    if not 0 <= start < WINDOW:
+        raise ValueError(f"start is 0 to {WINDOW - 1}")
+    out = []
+    for j in range(n):
+        rng = np.random.default_rng([int(req["seed"]), 1000 + j])
+        x = packet(r["mbps"], r["length"], rng)
+        y = channel(x if has else np.zeros_like(x), start, max(WINDOW - start - x.size, 0), float(req["snr_db"]),
+                    float(req["cfo_hz"]), rng, power=float(np.mean(np.abs(x) ** 2)))[:WINDOW]
+        out.append({"snr_db": float(req["snr_db"]), "cfo_hz": float(req["cfo_hz"]), "start": start if has else None,
+                    "complete": has and start + x.size <= WINDOW, "mbps": r["mbps"], "length": r["length"],
+                    "words": words(quantise(y))})
+    return out
+
+
+def request_sha256(req: dict) -> str:
+    """sha256 of the request's words, little-endian uint32, every capture in order: equal digests, equal input."""
+    h = hashlib.sha256()
+    for c in request_captures(req):
+        h.update(np.asarray(c["words"], dtype="<u4").tobytes())
+    return h.hexdigest()
+
+
 def iq_of(words_: list[int]) -> np.ndarray:
     """The words back to complex samples (I + jQ)."""
     w = np.asarray(words_, np.uint32)
@@ -192,9 +243,11 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", type=Path, default=Path("vectors"))
     ap.add_argument("--set", choices=("tutorial", "example"), default="tutorial")
+    ap.add_argument("--request", type=json.loads, help="a request {captures, snr_db, cfo_hz, seed}, in place of --set")
     a = ap.parse_args()
     a.out.mkdir(parents=True, exist_ok=True)
-    caps = captures() if a.set == "tutorial" else example_captures()
+    caps = (request_captures(a.request) if a.request is not None
+            else captures() if a.set == "tutorial" else example_captures())
     (a.out / "captures.json").write_text(json.dumps(caps))
     (a.out / "stim.hex").write_text(stim_hex(caps))
     print(f"{len(caps)} captures, {sum(len(c['words']) for c in caps)} samples -> {a.out}")

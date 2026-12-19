@@ -1,5 +1,7 @@
 // The tutorial's testbench: the generated wlansync RTL fed one sample every 16 clocks (20 MS/s at 320 MHz), every
 // input and output word logged with the clock it moved on. Its input is vectors/stim.hex ({TUSER[1:0], TLAST, TDATA[31:0]}).
+// N_WORDS sizes the stimulus memory; +n_words=<n> and +n_frames=<n> at run time drive fewer words and frames than the
+// parameters, so one build serves any input up to N_WORDS.
 `timescale 1ns/1ps
 module tb #(parameter int N_WORDS = 1, parameter int N_FRAMES = 1, parameter int PERIOD = 16) (
     input logic clk                                      // driven by tb_main.cpp
@@ -18,6 +20,8 @@ module tb #(parameter int N_WORDS = 1, parameter int N_FRAMES = 1, parameter int
     integer idx = 0;
     integer phase = 0;
     integer frames = 0;
+    integer n_words = N_WORDS;
+    integer n_frames = N_FRAMES;
 
     wlansync dut (
         .ap_clk(clk), .ap_rst_n(rst_n), .ap_start(1'b1), .ap_done(), .ap_ready(), .ap_idle(),
@@ -27,7 +31,9 @@ module tb #(parameter int N_WORDS = 1, parameter int N_FRAMES = 1, parameter int
         .m_axis_TVALID(out_valid), .m_axis_TREADY(1'b1));
 
     initial begin
-        $readmemh("stim.hex", stim);
+        if (!$value$plusargs("n_words=%d", n_words)) n_words = N_WORDS;
+        if (!$value$plusargs("n_frames=%d", n_frames)) n_frames = N_FRAMES;
+        $readmemh("stim.hex", stim, 0, n_words - 1);
         fout = $fopen("out.log", "w");
     end
 
@@ -39,7 +45,7 @@ module tb #(parameter int N_WORDS = 1, parameter int N_FRAMES = 1, parameter int
             $fwrite(fout, "i %0d\n", cyc);
             in_valid <= 1'b0;
             idx <= idx + 1;
-        end else if (rst_n && !in_valid && phase == 0 && idx < N_WORDS) begin
+        end else if (rst_n && !in_valid && phase == 0 && idx < n_words) begin
             in_word <= stim[idx];
             in_valid <= 1'b1;
         end
@@ -47,7 +53,7 @@ module tb #(parameter int N_WORDS = 1, parameter int N_FRAMES = 1, parameter int
             $fwrite(fout, "%0d %0d %08x %0d\n", out_user, out_last, out_data, cyc);
             if (out_last) frames <= frames + 1;
         end
-        if (frames == N_FRAMES || cyc == N_WORDS * PERIOD * 4 + 200000) begin
+        if (frames == n_frames || cyc == n_words * PERIOD * 4 + 200000) begin
             $fwrite(fout, "end %0d %0d\n", cyc, frames);
             $fclose(fout);
             $finish;

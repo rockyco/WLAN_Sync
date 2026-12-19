@@ -4,3 +4,4 @@ vectors-example/
 __pycache__/
 *.egg-info/
 .venv/
+vectors-request/

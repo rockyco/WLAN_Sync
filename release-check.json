@@ -11,6 +11,9 @@
    "run": "python -m wlansync_tutorial.vectors --set example --out vectors-example"
   },
   {
+   "run": "python -m wlansync_tutorial.vectors --request '{\"captures\": 2, \"snr_db\": 20, \"cfo_hz\": 50e3, \"seed\": 1}' --out vectors-request"
+  },
+  {
    "run": "python -m wlansync_tutorial.hls --out build/hls"
   },
   {
