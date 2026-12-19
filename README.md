@@ -36,6 +36,11 @@ produced:
 flow. Python2HLS itself is not open source: this repository shows what it produces, not how. To have your own
 algorithm taken to hardware, see [algosilicon.com](https://algosilicon.com) or write to hello@algosilicon.com.
 
+## See it in RadioLab
+
+[RadioLab's replay page](https://rockyco.github.io/radiolab-replay/#declared) plays saved runs of this design: choose
+a recording and step through its plots, stage views and output bytes in your browser.
+
 ## Quick start: the model and the vectors
 
 You need Python 3.10 or later.
