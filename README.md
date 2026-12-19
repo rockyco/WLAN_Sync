@@ -1,4 +1,4 @@
-# wlansync: Wi-Fi time and frequency synchronisation, from a Python model to hardware
+# WLAN_Sync: Wi-Fi time and frequency synchronisation, from a Python model to hardware
 
 wlansync is the synchronisation front of an 802.11 (Wi-Fi) receiver: it finds a packet, estimates and removes its
 carrier frequency offset (CFO), and finds where the packet starts. This repository carries the design at two levels,
@@ -19,6 +19,22 @@ autocorrelations (Schmidl and Cox, 1997). It was written from the standard alone
 MathWorks' example
 [WLAN HDL Time and Frequency Synchronization](https://www.mathworks.com/help/wireless-hdl/ug/wlanhdltimeandfrequencysynchronization.html);
 this repository contains no MathWorks code, and only the comparison with the example's HDL needs MATLAB.
+
+## Made by Python2HLS
+
+This design was produced by **Python2HLS**, AlgoSilicon's framework that takes an algorithm written in Python to HLS
+C++ for AMD FPGAs, with its testbench and its measured results. Here it started from the floating-point model in
+`wlansync_tutorial/l0.py`, a device (an AMD Zynq UltraScale+ RFSoC, xczu67dr) and a rate (20 MS/s at 320 MHz), and
+produced:
+
+- the HLS C++ in `hls/src`, with its Vitis configuration in `hls/hls_config.cfg`;
+- after place and route, 7,927 LUT, 12,002 FF, 103 DSP and 15 BRAM18, closing timing up to 467.7 MHz;
+- RTL that ran on a ZU67DR board at 320 MHz, every output word equal to the simulation's (18,466 of 18,466 over four
+  runs, test vectors from the board's memory).
+
+`docs/results.md` gives every number, with the HDL Coder version of MathWorks' example routed beside it by the same
+flow. Python2HLS itself is not open source: this repository shows what it produces, not how. To have your own
+algorithm taken to hardware, see [algosilicon.com](https://algosilicon.com) or write to hello@algosilicon.com.
 
 ## Quick start: the model and the vectors
 
@@ -88,11 +104,6 @@ The top function `wlansync` (`hls/src/wlansync.cpp`) has one AXI4-Stream input a
   of the short training field.
 - **Status**: 0 for a packet, 1 for no packet detected, 2 when the packet ends inside the timing search, 3 when the
   timing lands before the capture. A refused capture is the three side words alone.
-
-## How it was made
-
-AlgoSilicon's flow took the floating-point algorithm to the HLS C++ here; the flow is not part of this repository. `docs/results.md` gives
-the measured numbers: area by function, timing, the board run and the delay.
 
 ## Licence
 

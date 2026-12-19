@@ -1,15 +1,15 @@
 {
- "name": "WLAN_Sync_HLS",
+ "name": "WLAN_Sync",
  "generator": "release-export/1",
  "hls": "hls/src is the design's HLS C++ at the board build (11ef18353af8), its comments made public; hls/hls_config.cfg is that build's Vitis configuration",
  "files": {
   ".gitignore": "3ecb5e34f6632bc3912c80edc3099848151be367257a79873eb22a7dada2da49",
   "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
   "NOTICE": "462b6708e731d56a65927265912be958b9f354839353100ff0a379f9f8c35a88",
-  "README.md": "0552a6344c30a5b9619a5731ec05ae4fafb227d4d70914fd169ecaf51e4c37cc",
+  "README.md": "9b9c00ae31153e019a039ff9a9230155d5e3ef5a60c76c6c07f46865f48ae9b4",
   "docs/area.svg": "a4c15ea8b1cb9c27566e8f814afcfa590d0f26cbd25d34178e38a17a3fce5500",
   "docs/functions.md": "58bdecac829de5f206901e2613b329e1b872a1223f36f12ed4d100ea5babb3fd",
-  "docs/results.md": "bb53c86998a6b43717539bb69cda50e7d3c640317a603b554fcd6f76bb7782aa",
+  "docs/results.md": "635c07c3de9ed72a65df6b649387f6e7970c0eb6456adbcbe239178966c2d760",
   "example/hdlcoder_example.m": "005f23dd0ec04c0ba1d788b38d567d12be6f0aad314dab4fe0c67682fd1665cd",
   "hls/hls_config.cfg": "7db2cb3a4788c523767b81f74e4002ccf1402a290a0a22545ebb2e076b7a959c",
   "hls/src/sync_detect.cpp": "42f19b5cfbfb71d86f00151fc0550a8e74942e3646c55c90bffff3321de6a7d9",

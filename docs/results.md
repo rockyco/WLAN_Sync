@@ -1,6 +1,6 @@
 # Results
 
-The numbers here are of the RTL that `hls/` generates (the build that ran on the board), device xczu67dr-fsve1156-2-i, Vivado 2025.2. Area and timing are after place and route, out of context; the design runs at 320 MHz, 16 clocks a sample (20 MS/s).
+The numbers here are of the RTL that `hls/` generates: the design Python2HLS produced, the build that ran on the board, device xczu67dr-fsve1156-2-i, Vivado 2025.2. Area and timing are after place and route, out of context; the design runs at 320 MHz, 16 clocks a sample (20 MS/s).
 
 ## Against the reference example
 
